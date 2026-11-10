@@ -71,19 +71,24 @@ export type DomainEvent = UserCreatedEvent | OrderPlacedEvent
 
 ```ts
 // domains/user/workflow.ts — emitting an event as return value
-export const createUserWorkflow = async (input: ValidatedInput): Promise<UserCreatedEvent> => {
+export const createUserWorkflow = async (input: ValidatedInput): Promise<Result<UserCreatedEvent, UserErrorCode>> => {
+  const exists = await findUserByEmail(input.email)
+  const check = userCanCreate(!!exists)
+  if (!check.ok) return check                   // a business rejection stays a return value (since Lv5)
   const user = await saveUser(input)
-  return { type: "USER_CREATED", payload: { userId: user.id, email: user.email } }
+  return ok({ type: "USER_CREATED", payload: { userId: user.id, email: user.email } })
 }
 
 // app/workflow.ts — receives event and dispatches downstream
 export const CreateUserWorkflow = async (input: CreateUserInput) => {
-  const event = await createUserWorkflow(input)
+  const created = await createUserWorkflow(input)
+  if (!created.ok) return created               // a business rejection stays a return value (since Lv5)
+  const event = created.value
 
   await notificationWorkflow(event)             // synchronous important follow-up
   defer(() => analyticsWorkflow(event))         // async, failure-tolerant side effect
 
-  return event.payload
+  return ok(event.payload)
 }
 ```
 

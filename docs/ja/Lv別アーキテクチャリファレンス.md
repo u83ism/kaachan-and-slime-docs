@@ -866,7 +866,7 @@ export const userRoutes = (r: Router) => {
 - `domains/xxx/parse.ts`：parseをdomainへ移動（`app/parse.ts`は共有スキーマのみ）
 - store命名規則違反がErrorに昇格（Lv4の推奨 → Lv6の強制）
 - ドメイン間の依存をDAGとして宣言（多くのdomainが使う能力は最上流のdomainとして扱う）
-- テーブルの所有domainを宣言（書き込みは所有domainのstoreからだけ。読み取りも所有domainの関数を経由する）
+- テーブルの所有domainを宣言（書き込みは所有domainのstoreからだけ。読み取りは所有domainの関数を経由するのが原則で、Lv6〜9の直接の読み取りは💡 Hintとして許容する）
 
 ---
 
@@ -1100,19 +1100,24 @@ export type DomainEvent = UserCreatedEvent | OrderPlacedEvent
 
 ```ts
 // domains/user/workflow.ts — イベントを返す
-export const createUserWorkflow = async (input: ValidatedInput): Promise<UserCreatedEvent> => {
+export const createUserWorkflow = async (input: ValidatedInput): Promise<Result<UserCreatedEvent, UserErrorCode>> => {
+  const exists = await findUserByEmail(input.email)
+  const check = userCanCreate(!!exists)
+  if (!check.ok) return check                   // 業務上の拒否は戻り値のままrouteへ（Lv5から）
   const user = await saveUser(input)
-  return { type: "USER_CREATED", payload: { userId: user.id, email: user.email } }
+  return ok({ type: "USER_CREATED", payload: { userId: user.id, email: user.email } })
 }
 
 // app/workflow.ts — イベントを受け取って後続に渡す
 export const CreateUserWorkflow = async (input: CreateUserInput) => {
-  const event = await createUserWorkflow(input)
+  const created = await createUserWorkflow(input)
+  if (!created.ok) return created               // 業務上の拒否は戻り値のままrouteへ（Lv5から）
+  const event = created.value
 
   await notificationWorkflow(event)       // 同期・重要な後続処理
   defer(() => analyticsWorkflow(event))   // 非同期・失敗許容な副作用
 
-  return event.payload
+  return ok(event.payload)
 }
 ```
 

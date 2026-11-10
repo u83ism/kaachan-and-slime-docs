@@ -22,7 +22,7 @@ https://qiita.com/u83unlimited/items/8b0e5b51749ccdfde393
 | 1 | `route` | ルーティングのみ。FWの最小単位 |
 | 2 | `route` → `Middleware` → `Workflow` | MVC的なControllerをWorkflowとして再定義。MiddlewareでHTTPゲート処理を分離 |
 | 3 | `route` → `Middleware` → `Parse` → `Workflow` | **「Parse, don't validate」** 原則の導入。Parse層がHTTP境界を担い、WorkflowをHTTP依存から切り離す |
-| 4 | `Workflow` → `Store`(query*/command*命名) / `Client` | **レイヤードアーキテクチャ**の確立。Query/Command命名規則でCQRS的な読み書き意識の芽を植える |
+| 4 | `Workflow` → `Store`(`find*`/`save*`等の読み書き命名) / `Client` | **レイヤードアーキテクチャ**の確立。Query/Command命名規則でCQRS的な読み書き意識の芽を植える |
 | 5 | + `Logic`（純粋関数・Result型） | **Decision Objectパターン**の導入。Result型（Railway Oriented Programming）で例外を排除し、ビジネス判断を副作用なし関数に閉じ込める。**Functional Core, Imperative Shell**（Gary Bernhardt）の萌芽 ── Logicが純粋なコア、Workflowが命令型のシェルになる構造が始まる |
 | 6 | `App` / `Domain(s)` / `Shared` / `Client`(+`Adapter`) | **ドメイン駆動設計（DDD）** 本格導入。腐敗防止層（ACL）によるclient/adapter分離。ドメイン間の依存はDAGとして宣言 |
 | 7 | + `orchestrate/` / Logicテスト義務化 | ドメイン間調整を`orchestrate/`フォルダとして構造化。post-commitフックによる副作用の外出し |
@@ -218,7 +218,7 @@ export const CreateUserWithAuditWorkflow = async (input: CreateUserInput) => {
 まずはWorkflowからビジネスロジック(Logic)を分離するんだ。昨今の関数型プログラミングの影響を受けて、**Logicは、状態を持たず、副作用を持たない、純粋なビジネス判断だけを担う層**にするよ！保守性がよくなるからね！
 あともう一つLogicについては制約をつけるよ。ロジックには 成功レール と 失敗レール の2本がある。ok()に乗せたら成功レール、err()に乗せたら失敗レール。Workflowはどっちのレールで返ってきたか確認してから次の処理を決める。**レールから落ちる（throw Error）のは禁止！** これが高レベル帯で効いてくる。
 Workflowも、失敗レールで返ってきた結果をthrowに変えず、そのままrouteまで返す（`return check`）。routeがエラーコードを4xxに変えてくれるので、Lv3〜4で使っていた`DomainError`のthrowはここで卒業だ。
-とまぁここまで来たら当然自動テストも書いてほしいよね、ってことで**Logicは自動テスト必須**。
+とまぁここまで来たら当然自動テストも書いてほしいよね、ってことで**Logicは自動テスト必須**（テストがないとLv5〜6はWarning、Lv7からError）。
 
 > **設計理論との接続**：このLogic層は「**Decision Objectパターン**」と呼ばれる設計パターンと同じ概念です。Workflowに条件分岐が増えてきたとき、「ビジネス判断」だけを切り出して専用の関数に移す──それがDecision Objectパターンであり、Slime ArchitectureではLogicがその役割を担います。Result型（ok/err）を使うことで、判断の結果が型として明示され、Workflowは「判断する」のではなく「判断結果に従って動く」という役割分担が自然に生まれます。
 
@@ -489,7 +489,7 @@ export const CreateUserWorkflow = async (input: CreateUserInput) => {
  │    ├─ workflow.ts
  │    ├─ logic.ts
  │    ├─ logic.test.ts      ← Lv7でテスト必須（ないとエラー）
- │    └─ store.ts           # Lv4から継続（query*/command*命名規則はLv6でエラー化済み）
+ │    └─ store.ts           # Lv4から継続（`find*`/`save*`等の命名規則はLv6でエラー化済み）
  │
  ├─ domains/order/
  │    ├─ routes.ts
@@ -544,19 +544,24 @@ type OrderPlacedEvent = {
 }
 
 // domains/user/workflow.ts（ドメインはnotificationの存在を知らない）
-export const createUserWorkflow = async (input: ValidatedInput): Promise<UserCreatedEvent> => {
+export const createUserWorkflow = async (input: ValidatedInput): Promise<Result<UserCreatedEvent, UserErrorCode>> => {
+  const exists = await findUserByEmail(input.email)
+  const check = userCanCreate(!!exists)
+  if (!check.ok) return check                   // 業務上の拒否は戻り値のままrouteへ（Lv5から）
   const user = await saveUser(input)
-  return { type: "USER_CREATED", payload: { userId: user.id, email: user.email } }
+  return ok({ type: "USER_CREATED", payload: { userId: user.id, email: user.email } })
 }
 
 // app/workflow.ts（App層がイベントを受け取って後続に渡す）
 export const CreateUserWorkflow = async (input: CreateUserInput) => {
-  const event = await createUserWorkflow(input)
+  const created = await createUserWorkflow(input)
+  if (!created.ok) return created               // 業務上の拒否は戻り値のままrouteへ（Lv5から）
+  const event = created.value
 
   await notificationWorkflow(event)             // 同期・重要な後続処理
   defer(() => analyticsWorkflow(event))         // 非同期・失敗許容な副作用
 
-  return event.payload
+  return ok(event.payload)
 }
 
 // orchestrate/order-inventory/workflow.ts（原子性が必要な処理はorchestrate/が担当）
@@ -592,7 +597,7 @@ export const createOrderWithInventory = (input: CreateOrderInput) =>
  │    ├─ workflow.ts
  │    ├─ logic.ts
  │    ├─ logic.test.ts
- │    └─ store.ts            # ORMの実装 + 関数仕様が混在（query*/command*命名規則あり）
+ │    └─ store.ts            # ORMの実装 + 関数仕様が混在（`find*`/`save*`等の命名規則あり）
  │
  ├─ domains/order/
  │    ├─ routes.ts
@@ -657,7 +662,7 @@ type UserPort = {
 ```
 Lv9前:
   domains/user/
-    store.ts         （ORMの実装 + 関数仕様が混在。query*/command*命名規則あり）
+    store.ts         （ORMの実装 + 関数仕様が混在。`find*`/`save*`等の命名規則あり）
 
 Lv9以降:
   domains/user/

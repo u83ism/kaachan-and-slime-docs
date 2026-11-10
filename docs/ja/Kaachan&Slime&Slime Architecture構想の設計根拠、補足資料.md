@@ -50,21 +50,24 @@ WorkflowがResult型を返す場合（Lv5以降）、`Promise<Result<T,E>>`を`.
 
 1. **チェーンスタイルは現代TS文化と相性が悪い**：`async/await`の普及により`.then()`チェーンは「古いスタイル」と認識されるようになった。`.andThen()`も同じ印象を与えやすい
 2. **チェーンのためだけに専用型を導入するのは本末転倒**：`ResultAsync`はチェーン記法を可能にするためのラッパーに過ぎず、それ自体がROPの本質ではない
-3. **早期returnスタイルで同じ目的を達成できる**：`Promise<Result<T,E>>`を返す関数に対して`if (result.isErr()) return err(result.error)`という早期returnを使えば、チェーンなしでthrowを排除できる。これは`async/await`の逐次記述と同じ文化に乗っており、Logicのthrow禁止によって自然に定着するスタイルと一致する
+3. **早期returnスタイルで同じ目的を達成できる**：`Result<T,E>`や`Promise<Result<T,E>>`を返す関数に対して`if (!result.ok) return result`という早期returnを使えば、チェーンなしでthrowを排除できる。これは`async/await`の逐次記述と同じ文化に乗っており、Logicのthrow禁止によって自然に定着するスタイルと一致する
 
 ```ts
 // ResultAsyncチェーン（採用しない）
-return ResultAsync.fromResult(parse(input))
-  .andThen(valid => port.findByEmail(valid.email))
+return ResultAsync.fromSafePromise(findUserByEmail(input.email))
   .andThen(exists => userCanCreate(!!exists))
+  .andThen(() => chargePayment(input.amount))
 
-// Promise<Result> + 早期return（採用するスタイル）
-const parseResult = parse(input)
-if (parseResult.isErr()) return err(parseResult.error)
+// Result + 早期return（採用するスタイル）
+const exists = await findUserByEmail(input.email)   // storeはResultを返さない（障害はthrow）
+const check = userCanCreate(!!exists)               // Logic：業務判断
+if (!check.ok) return check
 
-const existsResult = await port.findByEmail(parseResult.value.email)
-if (existsResult.isErr()) return err(existsResult.error)
+const payment = await chargePayment(input.amount)   // client/adapter：外部の拒否
+if (!payment.ok) return payment
 ```
+
+Resultを返すのは業務上の拒否が生まれる場所（Logicと、外部の拒否を翻訳するclient/adapter）だけで、parseとstoreは返さない（前項のADR参照）。
 
 なお、JavaScriptにはRustの`?`演算子に相当する「Result errなら即early returnする」構文がなく、この冗長さはTS/JSの言語仕様の限界によるものだ。TC39のpipe演算子提案も長年Stage 2で止まっており、当面は早期returnが最も実用的なTS慣用句として扱う。
 
