@@ -325,8 +325,21 @@ Size thresholds only catch growth. Also watch for the reverse — the current sp
 - A domain folder has very little in it → over-split.
 - Business judgment accumulates in `shared/` → a domain that has not been named yet.
 - The same set of domains keeps changing together across unrelated commits (check `git log --name-only -- src/domains`) → the split does not follow the real boundary.
+- Several files do the same work except for item names → one table plus shared code.
 
 When you notice one of these signs, propose a merge or re-cut in the same form as a split. Do this only when a sign appears or the user asks — do not propose reorganizations unprompted. When applying an approved merge or re-cut, also update everything keyed by the domain name: the dependency declaration in `slime.config.ts`, the error code prefixes (`USER_*`), `routes.ts`, and `infrastructure/<domain>/`.
+
+When a check stops you (an Error), stop and propose a split in the form above. Never move code to a place it does not belong just to get under a limit — that is the cheapest way around a limit, and no check can see it.
+
+Discount co-change that comes from adding one entry per kind to exhaustive tables (`Record<Kind, …>`): the compiler already points out every missing entry, so changing together there is not a boundary problem.
+
+Before a release (for example, before merging into `main`), review the structure:
+1. Read the history since the last review (`git log --name-only <last review commit>..HEAD`) for files and folders that keep changing together.
+2. Read the small, numerous files and look for duplicated responsibilities.
+3. Where a sign appears, propose a merge or re-cut in the same form as a split.
+4. Record the commit where the review ended, even if the conclusion was "keep as-is".
+
+After applying an approved split, merge, or re-cut, confirm with type checking and tests that the behavior did not change.
 
 ---
 
