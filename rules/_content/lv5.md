@@ -214,6 +214,8 @@ Content-Type: application/problem+json
 <!-- BEGIN GENERATED: kaachan-checks lv=5 （src/rules-catalog.ts から自動生成。手で編集しない） -->
 Severity: 💡 Hint = information, ⚠️ Warning = likely problem, ❌ Error = violates this level's rules.
 
+- ❌ Error — A file exceeds 300 lines (default; layer files with their own size check are excluded; split it by responsibility)
+- ❌ Error — A folder holds more than 15 source files, tests excluded (default; split it into folders by concern)
 - ❌ Error — parse imports a DB/ORM module
 - ❌ Error — A file in `parse/` exceeds ~300 lines
 - ❌ Error — A workflow imports an ORM/DB module directly
@@ -234,6 +236,8 @@ Severity: 💡 Hint = information, ⚠️ Warning = likely problem, ❌ Error = 
 - ⚠️ Warning — A logic function has no domain prefix (`userCan*`, etc.)
 - ⚠️ Warning — logic has no corresponding test file (`logic.test.ts`)
 - ⚠️ Warning — `logic.ts` exceeds ~500 lines, mixes domain prefixes, or contains function groups whose type dependencies do not intersect
+- 💡 Hint — A file exceeds 200 lines (default; layer files with their own size check are excluded; consider splitting by responsibility while it is still easy)
+- 💡 Hint — A folder holds more than 10 source files, tests excluded (default)
 - 💡 Hint — A file in a layer location has a name the conventions do not define (e.g. `service.ts`, `utils.ts`); move it to the layer it belongs to
 - 💡 Hint — API routes are defined outside an `/api` group
 - 💡 Hint — `workflow.ts` exceeds ~300 lines or ~10 functions

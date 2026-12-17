@@ -23,10 +23,16 @@ export type { ArchitectureLevel, LevelDefinition } from "./levels.js"
 export {
   RULE_CATALOG,
   getRuleSeverity,
+  getLevelIndependentSeverity,
   getRulesForLevel,
   getRuleDefinition,
 } from "./rules-catalog.js"
-export type { RuleDefinition, SeverityStep } from "./rules-catalog.js"
+export type {
+  RuleDefinition,
+  LayerRuleDefinition,
+  DomainRuleDefinition,
+  SeverityStep,
+} from "./rules-catalog.js"
 
 export {
   RULES_TARGETS,

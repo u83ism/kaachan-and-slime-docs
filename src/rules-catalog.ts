@@ -8,6 +8,11 @@
  *
  * severity は「そのレベル以降の重大度」を表す段階の列。
  * 例: [[4, "hint"], [6, "error"]] は Lv4〜5 で hint、Lv6 以降で error。最初の段階より前のレベルでは検査しない。
+ *
+ * ルールは2つの軸に分かれる（docs/ja/ドメイン整理 設計方針.md）。
+ * - 層の軸（axis 省略時）: Slime Architectureの層ファイルを前提にし、重大度はLvに連動する
+ * - ドメインの軸（axis: "domain"）: 層ファイルを前提にせず、Lvに依らない。重大度はLv1から1段だけで、
+ *   Lvを判定できないプロジェクトでも検査する（getLevelIndependentSeverity）
  */
 
 import type { ArchitectureLevel } from "./levels.js"
@@ -15,16 +20,69 @@ import type { Severity } from "./severity.js"
 
 export type SeverityStep = readonly [ArchitectureLevel, Severity]
 
-export interface RuleDefinition {
+interface RuleDefinitionBase {
   /** 安定した識別子（kebab-case）。Kaachan の診断メッセージの ruleId と対応させる */
   readonly id: string
   /** 検査内容の要約。ja は docs/ja 向け、en は AI 向け rules テンプレート向け */
   readonly summary: { readonly ja: string; readonly en: string }
+}
+
+/** 層の軸のルール。重大度はLvに連動する */
+export interface LayerRuleDefinition extends RuleDefinitionBase {
+  readonly axis?: "layer"
   /** レベルごとの重大度（昇順） */
   readonly severity: readonly SeverityStep[]
 }
 
+/** ドメインの軸のルール。Lvに依らず、Lv1から同じ重大度 */
+export interface DomainRuleDefinition extends RuleDefinitionBase {
+  readonly axis: "domain"
+  readonly severity: readonly [readonly [1, Severity]]
+}
+
+export type RuleDefinition = LayerRuleDefinition | DomainRuleDefinition
+
 export const RULE_CATALOG: readonly RuleDefinition[] = [
+  // ---- ドメインの軸: ファイルの行数・フォルダのファイル数（Lvに依らない） ----
+  // 閾値は既定値で、利用側の設定で変えられる。Fat系ルールが行数を見る層ファイル
+  // （workflow.ts・parse.ts・logic.ts と parse/・logic/ の中のファイル、app/route.ts）は対象外。テストファイルも数えない
+  {
+    id: "file-size-hint",
+    axis: "domain",
+    summary: {
+      ja: "ファイルが200行を超えている（既定値。専用の行数の検査がある層ファイルは除く。責務で分けられるうちに分割を考える）",
+      en: "A file exceeds 200 lines (default; layer files with their own size check are excluded; consider splitting by responsibility while it is still easy)",
+    },
+    severity: [[1, "hint"]],
+  },
+  {
+    id: "file-too-large",
+    axis: "domain",
+    summary: {
+      ja: "ファイルが300行を超えている（既定値。専用の行数の検査がある層ファイルは除く。責務で分割する）",
+      en: "A file exceeds 300 lines (default; layer files with their own size check are excluded; split it by responsibility)",
+    },
+    severity: [[1, "error"]],
+  },
+  {
+    id: "folder-size-hint",
+    axis: "domain",
+    summary: {
+      ja: "フォルダのソースファイル（テスト以外）が10を超えている（既定値）",
+      en: "A folder holds more than 10 source files, tests excluded (default)",
+    },
+    severity: [[1, "hint"]],
+  },
+  {
+    id: "folder-too-many-files",
+    axis: "domain",
+    summary: {
+      ja: "フォルダのソースファイル（テスト以外）が15を超えている（既定値。まとまりごとにフォルダを分ける）",
+      en: "A folder holds more than 15 source files, tests excluded (default; split it into folders by concern)",
+    },
+    severity: [[1, "error"]],
+  },
+
   // ---- 全Lv: 層ファイルの名前（RECOGNIZED_FILES） ----
   {
     id: "layer-file-typo",
@@ -695,6 +753,13 @@ export const getRuleSeverity = (rule: RuleDefinition, level: ArchitectureLevel):
   }
   return current
 }
+
+/**
+ * Lvに依らない重大度。ドメインの軸のルールだけが持ち、層の軸のルールは undefined。
+ * Lvを判定できないプロジェクトでは、この重大度でドメインの軸のルールだけを検査する
+ */
+export const getLevelIndependentSeverity = (rule: RuleDefinition): Severity | undefined =>
+  rule.axis === "domain" ? rule.severity[0][1] : undefined
 
 /** 指定レベルで有効なルールとその重大度の一覧 */
 export const getRulesForLevel = (

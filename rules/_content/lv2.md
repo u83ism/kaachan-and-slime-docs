@@ -96,9 +96,13 @@ export const CreateUserWorkflow = async (req: Request, res: Response) => {
 <!-- BEGIN GENERATED: kaachan-checks lv=2 （src/rules-catalog.ts から自動生成。手で編集しない） -->
 Severity: 💡 Hint = information, ⚠️ Warning = likely problem, ❌ Error = violates this level's rules.
 
+- ❌ Error — A file exceeds 300 lines (default; layer files with their own size check are excluded; split it by responsibility)
+- ❌ Error — A folder holds more than 15 source files, tests excluded (default; split it into folders by concern)
 - ⚠️ Warning — A file in a layer location has a name close to, but not matching, a recognized layer file (e.g. `workfow.ts`); the FW will not pick it up and the level is misjudged
 - ⚠️ Warning — `workflow.ts` imports an auth library directly (that is middleware's job)
 - ⚠️ Warning — `workflow.ts` exceeds ~500 lines
+- 💡 Hint — A file exceeds 200 lines (default; layer files with their own size check are excluded; consider splitting by responsibility while it is still easy)
+- 💡 Hint — A folder holds more than 10 source files, tests excluded (default)
 - 💡 Hint — API routes are defined outside an `/api` group
 - 💡 Hint — A route handler does work other than HTTP I/O (store, logic, or DB calls)
 - 💡 Hint — `workflow.ts` exceeds ~300 lines or ~10 functions

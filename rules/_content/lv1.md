@@ -47,6 +47,20 @@ route.group({ prefix: '/api' }, (r) => {
 
 ---
 
+## What Kaachan Checks at Lv1
+
+<!-- BEGIN GENERATED: kaachan-checks lv=1 （src/rules-catalog.ts から自動生成。手で編集しない） -->
+Severity: 💡 Hint = information, ⚠️ Warning = likely problem, ❌ Error = violates this level's rules.
+
+- ❌ Error — A file exceeds 300 lines (default; layer files with their own size check are excluded; split it by responsibility)
+- ❌ Error — A folder holds more than 15 source files, tests excluded (default; split it into folders by concern)
+- ⚠️ Warning — A file in a layer location has a name close to, but not matching, a recognized layer file (e.g. `workfow.ts`); the FW will not pick it up and the level is misjudged
+- 💡 Hint — A file exceeds 200 lines (default; layer files with their own size check are excluded; consider splitting by responsibility while it is still easy)
+- 💡 Hint — A folder holds more than 10 source files, tests excluded (default)
+<!-- END GENERATED -->
+
+---
+
 ## Next Step: Lv2
 
 To advance to Lv2, separate concerns into:
