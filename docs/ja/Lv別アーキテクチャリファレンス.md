@@ -803,6 +803,8 @@ App層が持ってはいけないもの: `logic.ts` / `store.ts` / `client/`の�
 
 shared/ はdomainフォルダをimportしない。
 
+shared/ は、複数のdomainで共有するものができてから作る。Lv6の判定は `app/` と `domains/xxx/` だけで行い、shared/ は含めない（判定のために空のフォルダを作らない）。
+
 #### client/ の役割
 
 - `client/client.ts`：外部API呼び出し（WorkflowはfetchやAxiosを直接使わない）

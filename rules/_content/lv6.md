@@ -150,6 +150,7 @@ export const userRoutes = (r: Router) => {
 - `shared/store.ts`: DB access for data not yet assigned to a specific domain (temporary placement).
 - Must not import from any domain folder.
 - Suitable for: shared type definitions, common error codes, utility functions.
+- Create `shared/` only once something is actually shared. Level detection uses `app/` and `domains/xxx/` alone, so do not create an empty `shared/`.
 
 ### client/
 - `client/client.ts`: all external API calls. Workflows must not use `fetch`/axios directly.
