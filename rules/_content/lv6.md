@@ -83,6 +83,8 @@ import { findOrderById } from '../order/store'  // not allowed
 
 ### app/route.ts
 - Aggregates domain routes only — no route definitions here.
+- The only URL allowed here is the `/api` namespace. Each domain's `routes.ts` writes its full paths (`/users`, `/users/:id`).
+- On Hono or Express, do not put the mount path in the parent (`route('/users', userRoutes)`); mount domain routes at `/` instead.
 - No business logic, no middleware definitions.
 
 ```ts

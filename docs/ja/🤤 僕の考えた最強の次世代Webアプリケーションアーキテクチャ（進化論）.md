@@ -488,7 +488,7 @@ export const CreateUserWorkflow = async (input: CreateUserInput) => {
  │    └─ adapter.ts
  │
  ├─ domains/user/
- │    ├─ routes.ts          # userドメインのルート定義（prefixなし。app/route.tsで付与）
+ │    ├─ routes.ts          # userドメインのルート定義（URLは全部ここに書く。/apiだけapp/route.tsで付与）
  │    ├─ workflow.ts
  │    ├─ logic.ts
  │    ├─ logic.test.ts      ← Lv7でテスト必須（ないとエラー）

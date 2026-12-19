@@ -830,6 +830,9 @@ export const userRoutes = (r: Router) => {
 }
 ```
 
+- domainのURL（`/users`・`/users/:id`）は、domainの `routes.ts` に全部書く。`app/route.ts` に書いてよいURLは `/api` 名前空間だけ
+- HonoやExpressでも、マウント先のパスを親に書かない（`route('/users', userRoutes)` としない）。親は `/` にマウントする（[ルーティング設計方針](./ルーティング設計方針.md)「マウント先のパスを親に書かない」）
+
 ### Kaachanが検査する項目
 
 <!-- BEGIN GENERATED: kaachan-checks lv=6 （src/rules-catalog.ts から自動生成。手で編集しない） -->
