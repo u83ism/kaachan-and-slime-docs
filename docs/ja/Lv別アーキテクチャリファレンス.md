@@ -24,6 +24,28 @@
 
 ---
 
+## Slime FWを使わないとき（`slime-fw/`）
+
+本文の `json(...)`・`Result`（`ok`/`err`）・`withTransaction()`・`defer()` は、Slime FWが提供する想定のもの。HonoやExpressの上でSlime Architectureを使うときは、これらの代わりを自分で書き、`slime-fw/` に置く（2026-12-19決定。経緯は[ドキュメントレビュー記録](./ドキュメントレビュー記録.md)の3.4のK）。Lvが上がると、必要なものが増える（`json(...)` はLv3、`withTransaction()` はLv4、`Result` はLv5から）。
+
+```
+src/
+  slime-fw/        # Slime FWの代わりの実装だけを置く（ファイル名は自由）
+    json.ts
+    result.ts
+    transaction.ts
+  route.ts         # Lv1〜5。Lv6以降は app/・domains/ など
+  ...
+```
+
+- **置き場所**：解析する範囲の一番上（`route.ts` や `app/` と同じ階層）。全Lvで同じ場所と名前を使う
+- **名前を `fw/` にしない理由**：HonoやExpressもFWなので、`fw/` ではどのFWの話か分からない。何の代わりかを名前に出す
+- **層のファイルをimportしない**：`slime-fw/` からは、route・workflow・logic・store・`app/`・`domains/`・`shared/`・`client/` などを参照しない。参照してよいのは、`slime-fw/` の中と外部のパッケージ（HonoやORMを含む）だけ。層のコードの隠し場所にしないための決まりで、`shared/` がdomainをimportしないのと同じ考え方
+- **層の側からは自由に使ってよい**：どの層も `slime-fw/` をimportしてよい
+- **Slime FWに乗り換えるとき**：`slime-fw/` を消して、import先をSlime FWに変える。代わりの実装の関数名と引数は、本文に書いたSlime FWの形に合わせておく
+
+---
+
 ## Lv1 — ルーティングのみ
 
 ### ディレクトリ構造
@@ -235,7 +257,7 @@ export const CreateUserWorkflow = async (input: CreateUserInput) => {
 }
 ```
 
-- `json(parse, workflow)`は、リクエストをparseに通し、Middlewareが確定したプリンシパルと一緒にWorkflowへ渡し、戻り値をJSONで返す。応答形式は`json`の他に`stream`・`html`・`sse`がある（進化論「残課題：フロントエンドの扱い」参照）。Slime FWが提供する想定で、HonoやExpressでは同等の関数を自作する
+- `json(parse, workflow)`は、リクエストをparseに通し、Middlewareが確定したプリンシパルと一緒にWorkflowへ渡し、戻り値をJSONで返す。応答形式は`json`の他に`stream`・`html`・`sse`がある（進化論「残課題：フロントエンドの扱い」参照）。Slime FWが提供する想定で、HonoやExpressでは同等の関数を自分で書いて `slime-fw/` に置く（冒頭の「Slime FWを使わないとき」）
 - Workflowの引数は**入力、プリンシパルの順**。プリンシパルを使わないWorkflowは第2引数を省略できる
 - Cookieの設定・リダイレクト等、HTTP固有の操作が必要なルートだけは、route.tsに**薄いハンドラー**を直接書いてよい。薄いハンドラーが行ってよいのはHTTPの入出力（コンテキストの読み取り・parseの呼び出し・Workflowの呼び出し・Cookie/ヘッダー/ステータスの設定）だけで、store・logicを直接呼ばない
 - バッチ・キュー・cron等、HTTP以外の起動口も同じ形（入力とプリンシパル）を作ってWorkflowを呼ぶ。cronのようにユーザーがいない起動口は、システムのプリンシパルを渡す
@@ -308,6 +330,7 @@ Content-Type: application/problem+json
 - `parse.ts` が300行 / 10関数を超えている（共通スキーマは許容） → 💡 Hint
 - `parse.ts` が500行を超えている（`parse/` への分割を促す） → ⚠️ Warning
 - `parse/` 内のファイルが300行を超えている → ❌ Error
+- `slime-fw/`（Slime FWの代わりの実装）が層のファイルをimportしている → ⚠️ Warning
 - Lv2までの検査はすべて継続する
 <!-- END GENERATED -->
 
@@ -1621,6 +1644,7 @@ Slime Architectureが扱うのは**アプリコードをどこにどう書くか
 | `table-owner-undeclared` | domainのstoreが、所有の宣言されていないテーブルに触れている（`slime.config.ts` の `tables` に宣言する） | — | — | — | — | — | 💡 | 💡 | 💡 | 💡 | 💡 |
 | `client-direct-import` | `client/client.ts` を直接importしている（`client/adapter.ts` を経由していない） | — | — | — | — | — | ❌ | ❌ | ❌ | ❌ | ❌ |
 | `error-code-missing-prefix` | domainのエラーコードにdomain名の接頭辞がない（`domains/user` なら `USER_*`） | — | — | — | — | — | ⚠️ | ⚠️ | ⚠️ | ⚠️ | ⚠️ |
+| `slime-fw-imports-layer` | `slime-fw/`（Slime FWの代わりの実装）が層のファイルをimportしている | — | — | ⚠️ | ⚠️ | ⚠️ | ⚠️ | ⚠️ | ⚠️ | ⚠️ | ⚠️ |
 | `shared-imports-domain` | `shared/` がdomainフォルダをimportしている | — | — | — | — | — | ⚠️ | ⚠️ | ⚠️ | ⚠️ | ⚠️ |
 | `shared-side-effects` | `shared/utility.ts` / `shared/smallLogic.ts` に副作用がある | — | — | — | — | — | ❌ | ❌ | ❌ | ❌ | ❌ |
 | `shared-size` | `shared/` のファイルが肥大化している（1ファイル500行超） | — | — | — | — | — | ⚠️ | ❌ | ❌ | ❌ | ❌ |

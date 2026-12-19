@@ -210,6 +210,7 @@ route.post('/api', myCustomMiddleware, SomeWorkflow)
 - `parse.ts` が300行 / 10関数を超えている（共通スキーマは許容） → 💡 Hint
 - `parse.ts` が500行を超えている（`parse/` への分割を促す） → ⚠️ Warning
 - `parse/` 内のファイルが300行を超えている → ❌ Error
+- `slime-fw/`（Slime FWの代わりの実装）が層のファイルをimportしている → ⚠️ Warning
 - Lv2までの検査はすべて継続する
 <!-- END GENERATED -->
 

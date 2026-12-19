@@ -415,6 +415,14 @@ export const RULE_CATALOG: readonly RuleDefinition[] = [
     severity: [[6, "warning"]],
   },
   {
+    id: "slime-fw-imports-layer",
+    summary: {
+      ja: "`slime-fw/`（Slime FWの代わりの実装）が層のファイルをimportしている",
+      en: "`slime-fw/` (stand-ins for Slime FW) imports layer code",
+    },
+    severity: [[3, "warning"]],
+  },
+  {
     id: "shared-imports-domain",
     summary: {
       ja: "`shared/` がdomainフォルダをimportしている",

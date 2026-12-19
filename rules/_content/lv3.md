@@ -37,7 +37,8 @@ route.group({ prefix: '/api' }, (r) => {
 
 - From Lv3, **route.ts combines parse and workflow**. A response wrapper such as `json(parse, workflow)` runs the parse function on `{ params, query, body }`, passes the typed input and the principal established by middleware to the workflow, and returns the workflow's result as JSON.
 - Routes without input omit the parse function: `json(workflow)`. Other response wrappers: `stream`, `html`, `sse`.
-- Slime FW is expected to provide these wrappers. On Hono or Express, write equivalent helpers yourself.
+- Slime FW is expected to provide these wrappers. On Hono or Express, write equivalent helpers yourself and put them in `slime-fw/` at the top of the source root (next to `route.ts` or `app/`). Name it `slime-fw/`, not `fw/`: Hono and Express are frameworks too. The same folder holds the other Slime FW stand-ins added at later levels (`withTransaction()` at Lv4, `Result` at Lv5).
+- `slime-fw/` must not import layer code (route, workflow, logic, store, `app/`, `domains/`, `shared/`, `client/`). It may import only its own files and external packages, including Hono and the ORM. Any layer may import from `slime-fw/`.
 - Routes that need HTTP-specific operations (setting cookies, redirects) may use a **thin handler** written directly in `route.ts`. A thin handler may only do HTTP I/O: read the context, call parse, call the workflow, and set cookies, headers, or status. It must not call store or logic directly.
 
 ```ts
@@ -171,6 +172,7 @@ Severity: 💡 Hint = information, ⚠️ Warning = likely problem, ❌ Error = 
 - ⚠️ Warning — A workflow parses raw input directly (e.g., `JSON.parse()`)
 - ⚠️ Warning — A workflow throws a plain `Error` (a business rejection would become HTTP 500; use `DomainError` at Lv3–4 and `err()` from Lv5)
 - ⚠️ Warning — `parse.ts` exceeds ~500 lines (split into `parse/`)
+- ⚠️ Warning — `slime-fw/` (stand-ins for Slime FW) imports layer code
 - 💡 Hint — A file exceeds 200 lines (default; layer files with their own size check are excluded; consider splitting by responsibility while it is still easy)
 - 💡 Hint — A folder holds more than 10 source files, tests excluded (default)
 - 💡 Hint — A file in a layer location has a name the conventions do not define (e.g. `service.ts`, `utils.ts`); move it to the layer it belongs to

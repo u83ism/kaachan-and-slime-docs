@@ -264,6 +264,7 @@ Severity: 💡 Hint = information, ⚠️ Warning = likely problem, ❌ Error = 
 - ⚠️ Warning — A workflow calls an ORM-specific transaction API directly (use `withTransaction()`)
 - ⚠️ Warning — A store function returns an ORM type
 - ⚠️ Warning — A store function takes an ORM type or query builder as a parameter (lets callers build queries outside the store)
+- ⚠️ Warning — `slime-fw/` (stand-ins for Slime FW) imports layer code
 - 💡 Hint — A file exceeds 200 lines (default; layer files with their own size check are excluded; consider splitting by responsibility while it is still easy)
 - 💡 Hint — A folder holds more than 10 source files, tests excluded (default)
 - 💡 Hint — A file in a layer location has a name the conventions do not define (e.g. `service.ts`, `utils.ts`); move it to the layer it belongs to

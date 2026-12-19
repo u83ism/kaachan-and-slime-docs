@@ -31,6 +31,8 @@ export const FOLDER_NAMES = {
   DOMAINS: "domains",
   /** 調整役の親フォルダ（Lv7〜）。直下の各フォルダが1つの調整役（例: orchestrate/order-inventory） */
   ORCHESTRATE: "orchestrate",
+  /** Slime FWを使わないときの代わりの実装（json・Result・withTransaction・defer）の置き場（全Lv）。中のファイル名は自由 */
+  SLIME_FW: "slime-fw",
 } as const
 
 export type FolderName = (typeof FOLDER_NAMES)[keyof typeof FOLDER_NAMES]

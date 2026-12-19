@@ -258,6 +258,7 @@ Severity: 💡 Hint = information, ⚠️ Warning = likely problem, ❌ Error = 
 - ⚠️ Warning — A workflow throws a `DomainError` (from Lv5, return `err()` up to the route instead)
 - ⚠️ Warning — A folder directly under `domains/` or `orchestrate/` is not named in kebab-case
 - ⚠️ Warning — A domain error code lacks the domain prefix (`domains/user` → `USER_*`)
+- ⚠️ Warning — `slime-fw/` (stand-ins for Slime FW) imports layer code
 - ⚠️ Warning — `shared/` imports from a domain folder
 - ⚠️ Warning — A file in `shared/` is too large (over 500 lines)
 - ⚠️ Warning — The App layer is too large (a file in `app/` over 500 lines)
