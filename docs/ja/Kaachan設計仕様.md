@@ -84,7 +84,7 @@ Kaachanの検査は2種類に分かれる。
 - **目安とフォルダのファイル数の既定値**：ファイルの目安は200行（💡 Hint）。フォルダは、テスト以外のソースファイルが10を超えたら💡 Hint、15を超えたら❌ Error（emoji-rogueの実績値）
 - **`app/route.ts` も汎用の行数の検査から外す**：専用の行数の検査（`app-route-size`、500行超で⚠️ Warning）を持つ層ファイルなので、上のFat系ルールと同じ扱いにする
 
-ルールは共通定義パッケージ0.3.0の `src/rules-catalog.ts` に、ドメインの軸のルール（`axis: "domain"`）として登録した：`file-size-hint`・`file-too-large`・`folder-size-hint`・`folder-too-many-files`。Lvを判定できないときの重大度は `getLevelIndependentSeverity` で引く。
+ルールは共通定義パッケージ0.2.0の `src/rules-catalog.ts` に、ドメインの軸のルール（`axis: "domain"`）として登録した：`file-size-hint`・`file-too-large`・`folder-size-hint`・`folder-too-many-files`。Lvを判定できないときの重大度は `getLevelIndependentSeverity` で引く。
 
 ### 決めること
 - **走査の対象**：今は `.ts` だけを見ている。`.tsx` を含め、テストファイルを数から外す
