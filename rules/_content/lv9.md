@@ -75,6 +75,7 @@ export type UserPort = {
 
 - Contains all concrete implementations of ports (DB adapters, external service adapters).
 - **The only layer allowed to import ORM/DB/external SDK modules directly.**
+- Exception: `slime-fw/` (stand-ins for Slime FW, see Lv3) is not a layer and may import the ORM, e.g. to implement `withTransaction()`. Kaachan's ORM check skips it.
 - Organized by domain: `infrastructure/user/`, `infrastructure/order/`, etc.
 - Must implement the port interfaces defined in domain `ports.ts` files.
 - Domain folders must **not** import directly from `infrastructure/`.

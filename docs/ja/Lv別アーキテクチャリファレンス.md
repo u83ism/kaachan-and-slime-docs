@@ -1294,6 +1294,7 @@ export type UserPort = {
 #### infrastructure/ — Portを実装する唯一の場所
 
 - ORM/外部SDKを直接importできる**唯一の層**
+- 例外は `slime-fw/`（冒頭の「Slime FWを使わないとき」）。層ではなくSlime FWの代わりの実装なので、`withTransaction()` などを書くためにORMをimportしてよい。KaachanのORMの検査も `slime-fw/` を対象にしない
 - domainフォルダはinfrastructureを直接importしない
 - domain別に整理: `infrastructure/user/`, `infrastructure/order/`
 
