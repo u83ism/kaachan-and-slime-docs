@@ -243,7 +243,7 @@ Severity: 💡 Hint = information, ⚠️ Warning = likely problem, ❌ Error = 
 - ❌ Error — `shared/events.ts` imports from a domain or `orchestrate/` folder
 - ❌ Error — An event type references a class (events must be plain data)
 - ❌ Error — A domain folder imports from `infrastructure/` directly
-- ❌ Error — An ORM/DB module is imported outside `infrastructure/`
+- ❌ Error — An ORM/DB module is imported outside `infrastructure/` (`slime-fw/` excepted)
 - ❌ Error — `ports.ts` contains implementation code (type definitions only)
 - ❌ Error — `store.ts` still exists (split it into `ports.ts` and `infrastructure/`)
 - ⚠️ Warning — A file in a layer location has a name close to, but not matching, a recognized layer file (e.g. `workfow.ts`); the FW will not pick it up and the level is misjudged

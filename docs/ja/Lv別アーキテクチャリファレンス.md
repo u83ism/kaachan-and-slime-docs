@@ -1349,7 +1349,7 @@ infrastructure/*/      →  domains/xxx/workflow.ts                            �
 <!-- BEGIN GENERATED: kaachan-checks lv=9 （src/rules-catalog.ts から自動生成。手で編集しない） -->
 - domainに `ports.ts` があるのに `infrastructure/` フォルダが存在しない（Ports & Adaptersへの移行の途中） → ⚠️ Warning
 - domainフォルダが `infrastructure/` を直接importしている → ❌ Error
-- ORM/DBモジュールのimportが `infrastructure/` 以外にある → ❌ Error
+- ORM/DBモジュールのimportが `infrastructure/` 以外にある（`slime-fw/` を除く） → ❌ Error
 - `ports.ts` に実装コードがある（型定義のみ） → ❌ Error
 - `store.ts` がまだ残っている（`ports.ts` と `infrastructure/` に分離する） → ❌ Error
 - `ports.ts` があるのに、workflowがPortを引数で受け取っていない → 💡 Hint
@@ -1673,7 +1673,7 @@ Slime Architectureが扱うのは**アプリコードをどこにどう書くか
 | `orchestrate-non-transactional-io` | `orchestrate/` フォルダがメール送信・外部API呼び出し等の非トランザクション処理を含んでいる | — | — | — | — | — | — | — | ⚠️ | ⚠️ | ⚠️ |
 | `infrastructure-missing` | domainに `ports.ts` があるのに `infrastructure/` フォルダが存在しない（Ports & Adaptersへの移行の途中） | — | — | — | — | — | — | — | — | ⚠️ | ⚠️ |
 | `domain-imports-infrastructure` | domainフォルダが `infrastructure/` を直接importしている | — | — | — | — | — | — | — | — | ❌ | ❌ |
-| `orm-outside-infrastructure` | ORM/DBモジュールのimportが `infrastructure/` 以外にある | — | — | — | — | — | — | — | — | ❌ | ❌ |
+| `orm-outside-infrastructure` | ORM/DBモジュールのimportが `infrastructure/` 以外にある（`slime-fw/` を除く） | — | — | — | — | — | — | — | — | ❌ | ❌ |
 | `ports-has-implementation` | `ports.ts` に実装コードがある（型定義のみ） | — | — | — | — | — | — | — | — | ❌ | ❌ |
 | `store-remains` | `store.ts` がまだ残っている（`ports.ts` と `infrastructure/` に分離する） | — | — | — | — | — | — | — | — | ❌ | ❌ |
 | `workflow-not-port-injected` | `ports.ts` があるのに、workflowがPortを引数で受け取っていない | — | — | — | — | — | — | — | — | 💡 | 💡 |

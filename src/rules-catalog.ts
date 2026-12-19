@@ -648,8 +648,8 @@ export const RULE_CATALOG: readonly RuleDefinition[] = [
   {
     id: "orm-outside-infrastructure",
     summary: {
-      ja: "ORM/DBモジュールのimportが `infrastructure/` 以外にある",
-      en: "An ORM/DB module is imported outside `infrastructure/`",
+      ja: "ORM/DBモジュールのimportが `infrastructure/` 以外にある（`slime-fw/` を除く）",
+      en: "An ORM/DB module is imported outside `infrastructure/` (`slime-fw/` excepted)",
     },
     severity: [[9, "error"]],
   },

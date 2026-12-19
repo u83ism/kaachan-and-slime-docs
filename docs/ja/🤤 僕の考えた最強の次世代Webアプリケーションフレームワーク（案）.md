@@ -385,7 +385,7 @@ return slime.withTransaction(async () => {
 <!-- BEGIN GENERATED: kaachan-checks lv=9 （src/rules-catalog.ts から自動生成。手で編集しない） -->
 - domainに `ports.ts` があるのに `infrastructure/` フォルダが存在しない（Ports & Adaptersへの移行の途中） → ⚠️ Warning
 - domainフォルダが `infrastructure/` を直接importしている → ❌ Error
-- ORM/DBモジュールのimportが `infrastructure/` 以外にある → ❌ Error
+- ORM/DBモジュールのimportが `infrastructure/` 以外にある（`slime-fw/` を除く） → ❌ Error
 - `ports.ts` に実装コードがある（型定義のみ） → ❌ Error
 - `store.ts` がまだ残っている（`ports.ts` と `infrastructure/` に分離する） → ❌ Error
 - `ports.ts` があるのに、workflowがPortを引数で受け取っていない → 💡 Hint
